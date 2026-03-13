@@ -1,12 +1,22 @@
-import './App.css';
+import classes from './App.module.css';
 import React, { Component } from 'react';
-import Person from './Person/Person';
-import UserInput from './UserInput/UserInput';
-import UserOutput from './UserOutput/UserOutput';
-import Validation from './Validation/Validation';
-import Char from './Char/Char';
+import Persons from '../components/Persons/Persons';
+import UserInput from '../components/UserInput/UserInput';
+import UserOutput from '../components/UserOutput/UserOutput';
+import Validation from '../components/Validation/Validation';
+import Char from '../components/Char/Char';
+import ErrorBoundary from '../components/ErrorBoundary/ErrorBoundary';
+import Cockpit from '../components/Cockpit/Cockpit';
+import withClass from '../HOC/withClass';
+import Aux from '../HOC/Aux';
+import AuthContext from '../context/auth-context';
 
 class App extends Component {
+
+  constructor(props){
+    super(props);
+    console.log('[App.js] constructor');
+  }
 
   state = {
     persons: [{id: 1, name: 'Max', age: 28},
@@ -14,9 +24,32 @@ class App extends Component {
               {id: 3, name: 'Stephanie', age: 26}
             ],
     otherState: 'some other value',
-    showPersons: false
+    showPersons: false,
+    showCockpit: true,
+    changeCounter : 0,
+    authenticated: false
   }
 
+   static getDerivedStateFromProps(props, state){
+    console.log('[App.js] getDerivedStateFromProps', props);
+    return state;
+  }
+
+   componentDidMount(){
+    console.log('[App.js] componentDidMount');
+  }
+
+  shouldComponentUpdate(nextProps, nextState){
+    console.log('[App.js] shouldComponentUpdate');
+    return true;
+  }
+
+  componentDidUpdate(){
+    console.log('[App.js] componentDidUpdate');
+  }
+
+
+  
   switchNameHandler = (newName) => {
     //console.log('Was clicked!'); 
     //Do not do this, this.state.persons[0].name = 'Maximilian'; 
@@ -44,13 +77,16 @@ class App extends Component {
 
      person.name = event.target.value;
 
-      const persons = [...this.state.persons];
-      persons[personIndex] = person;
+     const persons = [...this.state.persons];
+     persons[personIndex] = person;
 
-     this.setState({
-      persons : persons
-    })
-    
+     this.setState((prevState, props) => {
+       return {
+         persons: persons,
+         changeCounter: prevState.changeCounter + 1
+       };
+     });
+
   }
 
   togglePersonHandler = () => {
@@ -58,57 +94,42 @@ class App extends Component {
     this.setState({ showPersons: !doesShow });
   }
 
+  loginHandler = () => {
+    this.setState({ authenticated: true });
+  }
+
   render(){ 
-  const style = {
-    backgroundColor: 'green',
-    font: 'inherit',
-    color: 'white',
-    border: '1px solid blue',
-    padding: '8px',
-    cursor: 'pointer'
-  };
-
+  console.log('[App.js] render');
   let persons = null;
-
   if(this.state.showPersons){
-    persons = (
-        <div>
-          {this.state.persons.map((person,index) => {
-              return <Person 
-              key={person.id} 
-              name={person.name} 
-              age={person.age}
-              click = {() => this.deletePersonHandler(index)}
-              changed = {(event) => this.nameChangeHandler(event, person.id)}/>
-          })}
-        </div>
-    );
-    style.backgroundColor = 'red';
 
-  }
-
-  const classes = [];
-
-  if(this.state.persons.length <= 2){
-    classes.push('red')
-  }
-
-  if(this.state.persons.length <=1){
-    classes.push('bold')
+    persons = <Persons
+         persons={this.state.persons}
+         clicked={this.deletePersonHandler}
+         changed={this.nameChangeHandler}
+         isAuthenticated={this.state.authenticated}/>
   }
 
 
   return (
-    <div className="App">
-      <h1> Hi, I am a React App!!!</h1>
-      <p className={classes.join(' ')}>This is really working</p>
+    <Aux>
+      <button onClick={()=>{this.setState({showCockpit:false})}}>Remove Cockpit</button>
+      <AuthContext.Provider 
+      value={{
+      authenticated: this.state.authenticated, 
+      login: this.loginHandler}}>
 
-      <button
-      style={style} 
-      onClick={this.togglePersonHandler}>Show Persons</button>
-   
+      {this.state.showCockpit ?
+       <Cockpit
+      appTitle={this.props.appTitle}
+      showPersons={this.state.showPersons}
+      personsLength={this.state.persons.length}
+      clicked={this.togglePersonHandler}
+      login={this.loginHandler}/> : null
+      }
       {persons}
-    </div>
+      </AuthContext.Provider>
+    </Aux>
   );
   // the above code is compiled into below code by babel compiler
   // return React.createElement('div',{className: 'App'}, React.createElement('h1', null, 'Hi, I am a React App!!!'));
@@ -178,4 +199,4 @@ class App extends Component {
 }*/
 
 
-export default App;
+export default withClass(App, classes.App);
