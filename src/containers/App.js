@@ -136,6 +136,7 @@ class App extends Component {
   }
 }
 
+//Assignment 1
 /*class App extends Component {
   state = {
     userName: 'Max'
@@ -159,6 +160,8 @@ class App extends Component {
 
 */
 
+
+//Assignment 2
 /*class App extends Component{
 
   state = {userInput: ''}
